@@ -1,42 +1,27 @@
-# Weightlifting Tracker PWA
+# LiftTracker (Static PWA)
 
-A mobile-first weightlifting tracker built with the MERN stack and Tailwind CSS.
+A mobile-first, standalone weightlifting tracker that stores all your data directly in your browser's `localStorage`. No database or login required.
 
 ## Features
-- Mobile-optimized UI
-- Categorized exercises by muscle group
-- Add new exercises through a modal
-- Log workout sets (weight and reps)
-- Progress tracking with charts
-- Progressive Web App (PWA) support
+- **Categorized Exercise Management:** Add exercises and target muscle groups.
+- **Workout Builder:** Create custom sequences of exercises.
+- **Smart Recommendations:** Automatically suggests weight increases (5 lbs) if you hit your target reps, or decreases if you drop below 6 reps.
+- **Progress Tracking:** Interactive charts showing weight and reps over time for every exercise.
+- **Active Workout Mode:** Guided sessions that step you through your selected routine.
+- **Privacy First:** Your data never leaves your device.
 
-## Tech Stack
-- **Frontend:** React (Vite), Tailwind CSS, Recharts, Lucide React
-- **Backend:** Node.js, Express, MongoDB, Mongoose
-- **PWA:** vite-plugin-pwa
+## Files
+- `index.html`: Structure and UI components.
+- `style.css`: Modern, mobile-optimized design with dark mode support.
+- `script.js`: App logic, navigation, and data persistence.
 
-## Getting Started
+## How to Run
+1. Simply open `index.html` in any modern web browser.
+2. To host it, push these three files to any static hosting service like **GitHub Pages**, **Netlify**, or **Vercel**.
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v20.19+ recommended)
-- [MongoDB](https://www.mongodb.com/) (running on `localhost:27017` or configured via `.env`)
-
-### Installation
-1. Install all dependencies:
-   ```bash
-   npm run install-all
-   ```
-
-2. (Optional) Configure MongoDB URI in `server/.env`.
-
-### Running the App
-Start both server and client in development mode:
-```bash
-npm run dev
-```
-
-The frontend will be available at `http://localhost:5173` and the backend at `http://localhost:5001`.
-
-## Structure
-- `client/`: React frontend
-- `server/`: Express backend
+## Tech Used
+- **Vanilla JavaScript:** Fast and lightweight logic.
+- **CSS Variables:** Theming and responsiveness.
+- **Chart.js:** Data visualization via CDN.
+- **Lucide Icons:** Beautiful vector icons via CDN.
+- **LocalStorage API:** Persistent data storage.

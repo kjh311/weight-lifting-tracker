@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LiftTracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Views will be injected here -->
+        <div id="view-home" class="view">
+            <header>
+                <h1>LiftTracker</h1>
+                <p>Your progress, stored locally.</p>
+            </header>
+            
+            <section class="card-section">
+                <div class="section-header">
+                    <h2><i data-lucide="dumbbell"></i> My Workouts</h2>
+                    <button onclick="router.navigate('create-workout')" class="btn-small"><i data-lucide="plus"></i> Create</button>
+                </div>
+                <div id="workout-list" class="list"></div>
+            </section>
+
+            <section class="card-section">
+                <h2>Quick Track</h2>
+                <div class="input-group">
+                    <select id="home-exercise-select" onchange="handleHomeSelect(this)">
+                        <option value="" disabled selected>Select an exercise</option>
+                    </select>
+                    <button onclick="toggleModal('exercise-modal', true)" class="btn-primary full-width">
+                        <i data-lucide="plus-circle"></i> Add New Exercise
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <div id="view-exercise" class="view hidden">
+            <header class="header-with-back">
+                <button onclick="router.navigate('home')" class="btn-icon"><i data-lucide="chevron-left"></i></button>
+                <div>
+                    <h1 id="ex-title">Exercise</h1>
+                    <span id="ex-muscle" class="badge">Muscle</span>
+                </div>
+            </header>
+            <div class="tabs">
+                <button onclick="switchExTab('log')" id="tab-log" class="tab active">Track</button>
+                <button onclick="switchExTab('history')" id="tab-history" class="tab">Progress</button>
+            </div>
+            <div id="ex-content-log" class="tab-content">
+                <div id="ex-rec" class="alert hidden">
+                    <i data-lucide="info"></i>
+                    <div>
+                        <p class="alert-title">Smart Recommendation</p>
+                        <p id="ex-rec-text" class="alert-text"></p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="grid-2">
+                        <div class="input-block">
+                            <label>Weight (lbs)</label>
+                            <input type="number" id="ex-weight-input" placeholder="0">
+                        </div>
+                        <div class="input-block">
+                            <label>Reps</label>
+                            <input type="number" id="ex-reps-input" placeholder="0">
+                        </div>
+                    </div>
+                    <button onclick="handleLogSet()" class="btn-primary full-width mt-4"><i data-lucide="plus"></i> Log Set</button>
+                </div>
+                <div class="list-section mt-6">
+                    <h3>Recent Sets</h3>
+                    <div id="ex-sets-list" class="list"></div>
+                </div>
+            </div>
+            <div id="ex-content-history" class="tab-content hidden">
+                <div class="card chart-card">
+                    <h3>Progress Chart</h3>
+                    <div class="chart-container">
+                        <canvas id="exerciseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-create-workout" class="view hidden">
+            <header class="header-with-back">
+                <button onclick="router.navigate('home')" class="btn-icon"><i data-lucide="chevron-left"></i></button>
+                <h1>New Workout</h1>
+                <button onclick="handleSaveWorkout()" class="btn-text">Save</button>
+            </header>
+            <div class="card-section">
+                <label>Workout Name</label>
+                <input type="text" id="workout-name-input" placeholder="e.g. Leg Day" class="input-large">
+            </div>
+            <div class="card-section mt-4">
+                <label>Sequence</label>
+                <div id="workout-sequence-list" class="list"></div>
+            </div>
+            <div class="card-section mt-6">
+                <label>Available Exercises</label>
+                <div id="available-exercises-list" class="list mt-2"></div>
+            </div>
+        </div>
+
+        <div id="view-active-workout" class="view hidden">
+            <header>
+                <div class="flex-between">
+                    <span id="active-workout-name" class="label-badge">Workout</span>
+                    <span id="active-workout-step" class="text-small">Step 1 of 5</span>
+                </div>
+                <h1 id="active-ex-name" class="text-2xl mt-1">Bench Press</h1>
+            </header>
+            <div id="active-progression-toast" class="toast hidden">
+                <div class="toast-content">
+                    <i data-lucide="trending-up"></i>
+                    <div>
+                        <p class="toast-title">Weight Suggestion!</p>
+                        <p id="active-progression-text" class="toast-text"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="card mt-4">
+                <div class="grid-2">
+                    <div class="input-block">
+                        <label>Weight (lbs)</label>
+                        <input type="number" id="active-weight-input" class="text-3xl">
+                    </div>
+                    <div class="input-block">
+                        <label>Reps</label>
+                        <input type="number" id="active-reps-input" class="text-3xl" placeholder="0">
+                    </div>
+                </div>
+                <button onclick="handleActiveLogSet()" class="btn-primary full-width mt-6"><i data-lucide="plus"></i> Log Set</button>
+            </div>
+            <div class="list-section mt-6">
+                <h3 class="flex-between">Sets Performed <span id="active-target-reps" class="text-xs opacity-50">Target: 10</span></h3>
+                <div id="active-sets-list" class="list"></div>
+            </div>
+            <footer>
+                <button id="active-next-btn" onclick="handleActiveNext()" class="btn-dark full-width">
+                    Next Exercise <i data-lucide="chevron-right"></i>
+                </button>
+            </footer>
+        </div>
+
+        <div id="view-summary" class="view hidden">
+            <div class="summary-card">
+                <div class="icon-circle success">
+                    <i data-lucide="check-circle" size="48"></i>
+                </div>
+                <h1>Workout Complete!</h1>
+                <p>You crushed your session today.</p>
+                <div id="summary-progressions" class="mt-6 text-left"></div>
+                <button onclick="router.navigate('home')" class="btn-primary full-width mt-8">Back to Home</button>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <div id="exercise-modal" class="modal hidden">
+            <div class="modal-content">
+                <button onclick="toggleModal('exercise-modal', false)" class="btn-close"><i data-lucide="x"></i></button>
+                <h2>New Exercise</h2>
+                <div class="input-block mt-4">
+                    <label>Exercise Name</label>
+                    <input type="text" id="new-ex-name" placeholder="e.g. Deadlift">
+                </div>
+                <div class="grid-2 mt-4">
+                    <div class="input-block">
+                        <label>Muscle</label>
+                        <select id="new-ex-muscle">
+                            <option>Chest</option>
+                            <option>Back</option>
+                            <option>Legs</option>
+                            <option>Shoulders</option>
+                            <option>Arms</option>
+                            <option>Core</option>
+                        </select>
+                    </div>
+                    <div class="input-block">
+                        <label>Target Reps</label>
+                        <input type="number" id="new-ex-target" value="10">
+                    </div>
+                </div>
+                <button onclick="handleCreateExercise()" class="btn-primary full-width mt-8">Create</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
