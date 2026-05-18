@@ -467,6 +467,25 @@ function handleSaveExerciseEdit() {
     router.navigate('home'); // show updated names/categories in lists
 }
 
+function handleDeleteExercise() {
+    if (!confirm('Delete this exercise and all its data?')) return;
+    const id = router.params.id;
+    let exercises = getData(KEYS.EXERCISES);
+    exercises = exercises.filter(e => e.id !== id);
+    setData(KEYS.EXERCISES, exercises);
+
+    // Remove from workouts
+    let workouts = getData(KEYS.WORKOUTS);
+    workouts.forEach(w => {
+        w.exIds = w.exIds.filter(eid => eid !== id);
+    });
+    workouts = workouts.filter(w => w.exIds.length > 0);
+    setData(KEYS.WORKOUTS, workouts);
+
+    // Optionally keep sets or delete them too — here we keep history
+    router.navigate('home');
+}
+
 // --- Measurements ---
 function renderMeasurementsList() {
     const measurements = getData(KEYS.MEASUREMENTS)
