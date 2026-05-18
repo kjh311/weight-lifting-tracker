@@ -497,7 +497,7 @@ function handleLogMeasurement() {
     const chest = parseFloat(document.getElementById('meas-chest').value);
     const arms = parseFloat(document.getElementById('meas-arms').value);
 
-    if (!weight) return;
+    if (!weight && !waist && !chest && !arms) return;
 
     const measurements = getData(KEYS.MEASUREMENTS);
     const entry = {

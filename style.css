@@ -203,6 +203,11 @@ select:focus, input:focus {
     display: flex;
     align-items: center;
     gap: 1rem;
+    justify-content: space-between;
+}
+.header-with-back > div {
+    flex: 1;
+    min-width: 0;
 }
 
 .badge {
