@@ -2,7 +2,8 @@
 const KEYS = {
     EXERCISES: 'lw_exercises',
     SETS: 'lw_sets',
-    WORKOUTS: 'lw_workouts'
+    WORKOUTS: 'lw_workouts',
+    MEASUREMENTS: 'lw_measurements'
 };
 
 const getData = (key) => JSON.parse(localStorage.getItem(key) || '[]');
@@ -97,6 +98,8 @@ function renderHome() {
         });
         select.appendChild(optgroup);
     });
+
+    renderMeasurementsList();
 }
 
 function handleHomeSelect(el) {
@@ -462,6 +465,114 @@ function handleSaveExerciseEdit() {
 
     toggleModal('exercise-modal', false);
     router.navigate('home'); // show updated names/categories in lists
+}
+
+// --- Measurements ---
+function renderMeasurementsList() {
+    const measurements = getData(KEYS.MEASUREMENTS)
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+    const container = document.getElementById('measurements-list');
+    container.innerHTML = measurements.length ? '' : '<p class="text-center p-4 opacity-50">No measurements yet.</p>';
+
+    measurements.slice(0, 5).forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const dateStr = new Date(m.date).toLocaleDateString();
+        div.innerHTML = `
+            <div>
+                <div class="font-bold">${dateStr}</div>
+                <div class="text-sm opacity-70">${m.weight || '-'} lbs${m.waist ? ` • ${m.waist}" waist` : ''}</div>
+            </div>
+            <i data-lucide="trending-up" class="text-primary"></i>
+        `;
+        div.onclick = () => showMeasurementChart(m.id);
+        container.appendChild(div);
+    });
+    lucide.createIcons();
+}
+
+function handleLogMeasurement() {
+    const weight = parseFloat(document.getElementById('meas-weight').value);
+    const waist = parseFloat(document.getElementById('meas-waist').value);
+    const chest = parseFloat(document.getElementById('meas-chest').value);
+    const arms = parseFloat(document.getElementById('meas-arms').value);
+
+    if (!weight) return;
+
+    const measurements = getData(KEYS.MEASUREMENTS);
+    const entry = {
+        id: generateId(),
+        date: new Date().toISOString(),
+        weight: weight || null,
+        waist: waist || null,
+        chest: chest || null,
+        arms: arms || null
+    };
+    measurements.push(entry);
+    setData(KEYS.MEASUREMENTS, measurements);
+
+    toggleModal('measurement-modal', false);
+    // clear inputs
+    ['meas-weight','meas-waist','meas-chest','meas-arms'].forEach(id => document.getElementById(id).value = '');
+    renderHome();
+}
+
+let measChart = null;
+
+function showMeasurementChart(id) {
+    const measurements = getData(KEYS.MEASUREMENTS).sort((a,b) => new Date(a.date) - new Date(b.date));
+    const data = measurements;
+
+    // Create a simple chart view using alert/modal like or reuse existing canvas? For now use a new dynamic chart
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.innerHTML = `
+        <div class="modal-content" style="max-width: 640px;">
+            <button class="btn-close" style="float:right"><i data-lucide="x"></i></button>
+            <h2>Measurement Progress</h2>
+            <div class="chart-container" style="height: 300px; margin-top: 1rem;">
+                <canvas id="measChart"></canvas>
+            </div>
+            <p class="text-xs opacity-60 mt-2">Weight in lbs • Other measurements in inches</p>
+        </div>
+    `;
+    document.getElementById('app').appendChild(modal);
+
+    const ctx = modal.querySelector('#measChart').getContext('2d');
+    if (measChart) measChart.destroy();
+
+    const labels = data.map(d => new Date(d.date).toLocaleDateString());
+    const datasets = [
+        {
+            label: 'Weight (lbs)',
+            data: data.map(d => d.weight),
+            borderColor: '#2563eb',
+            yAxisID: 'y',
+            tension: 0.3
+        }
+    ];
+    if (data.some(d => d.waist)) datasets.push({ label: 'Waist (in)', data: data.map(d => d.waist), borderColor: '#10b981', yAxisID: 'y1', tension: 0.3 });
+    if (data.some(d => d.chest)) datasets.push({ label: 'Chest (in)', data: data.map(d => d.chest), borderColor: '#f59e0b', yAxisID: 'y1', tension: 0.3 });
+    if (data.some(d => d.arms)) datasets.push({ label: 'Arms (in)', data: data.map(d => d.arms), borderColor: '#8b5cf6', yAxisID: 'y1', tension: 0.3 });
+
+    measChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { type: 'linear', position: 'left', title: { display: true, text: 'lbs' } },
+                y1: { type: 'linear', position: 'right', title: { display: true, text: 'inches' }, grid: { drawOnChartArea: false } }
+            }
+        }
+    });
+
+    modal.querySelector('.btn-close').onclick = () => {
+        modal.remove();
+        if (measChart) { measChart.destroy(); measChart = null; }
+    };
+    lucide.createIcons();
 }
 
 // --- Init ---

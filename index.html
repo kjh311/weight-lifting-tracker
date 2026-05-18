@@ -36,6 +36,14 @@
                     </button>
                 </div>
             </section>
+
+            <section class="card-section">
+                <div class="section-header">
+                    <h2><i data-lucide="ruler"></i> Measurements</h2>
+                    <button onclick="toggleModal('measurement-modal', true)" class="btn-small"><i data-lucide="plus"></i> Record</button>
+                </div>
+                <div id="measurements-list" class="list"></div>
+            </section>
         </div>
 
         <div id="view-exercise" class="view hidden">
@@ -187,6 +195,34 @@
                     </div>
                 </div>
                 <button onclick="handleCreateExercise()" class="btn-primary full-width mt-8">Create</button>
+            </div>
+        </div>
+
+        <div id="measurement-modal" class="modal hidden">
+            <div class="modal-content">
+                <button onclick="toggleModal('measurement-modal', false)" class="btn-close"><i data-lucide="x"></i></button>
+                <h2>Record Measurement</h2>
+                <div class="grid-2 mt-4">
+                    <div class="input-block">
+                        <label>Weight (lbs)</label>
+                        <input type="number" id="meas-weight" placeholder="180">
+                    </div>
+                    <div class="input-block">
+                        <label>Waist (in)</label>
+                        <input type="number" id="meas-waist" placeholder="32">
+                    </div>
+                </div>
+                <div class="grid-2 mt-2">
+                    <div class="input-block">
+                        <label>Chest (in)</label>
+                        <input type="number" id="meas-chest" placeholder="40">
+                    </div>
+                    <div class="input-block">
+                        <label>Arms (in)</label>
+                        <input type="number" id="meas-arms" placeholder="15">
+                    </div>
+                </div>
+                <button onclick="handleLogMeasurement()" class="btn-primary full-width mt-8">Save Measurement</button>
             </div>
         </div>
     </div>
