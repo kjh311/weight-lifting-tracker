@@ -44,7 +44,12 @@
                     <h2><i data-lucide="ruler"></i> Measurements</h2>
                     <button onclick="toggleModal('measurement-modal', true)" class="btn-small"><i data-lucide="plus"></i> Record</button>
                 </div>
-                <div id="measurements-list" class="list"></div>
+                <div class="grid-2" style="gap: 0.75rem;">
+                    <button onclick="showMeasurementChart('weight')" class="btn-primary full-width" style="background-color: #e0e7ff; color: #1e40af;">Weight (lbs)</button>
+                    <button onclick="showMeasurementChart('chest')" class="btn-primary full-width" style="background-color: #e0e7ff; color: #1e40af;">Chest (in)</button>
+                    <button onclick="showMeasurementChart('arms')" class="btn-primary full-width" style="background-color: #e0e7ff; color: #1e40af;">Arms (in)</button>
+                    <button onclick="showMeasurementChart('waist')" class="btn-primary full-width" style="background-color: #e0e7ff; color: #1e40af;">Waist (in)</button>
+                </div>
             </section>
         </div>
 

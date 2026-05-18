@@ -488,26 +488,7 @@ function handleDeleteExercise() {
 
 // --- Measurements ---
 function renderMeasurementsList() {
-    const measurements = getData(KEYS.MEASUREMENTS)
-        .sort((a, b) => new Date(b.date) - new Date(a.date));
-    const container = document.getElementById('measurements-list');
-    container.innerHTML = measurements.length ? '' : '<p class="text-center p-4 opacity-50">No measurements yet.</p>';
-
-    measurements.slice(0, 5).forEach(m => {
-        const div = document.createElement('div');
-        div.className = 'item';
-        const dateStr = new Date(m.date).toLocaleDateString();
-        div.innerHTML = `
-            <div>
-                <div class="font-bold">${dateStr}</div>
-                <div class="text-sm opacity-70">${m.weight || '-'} lbs${m.waist ? ` • ${m.waist}" waist` : ''}</div>
-            </div>
-            <i data-lucide="trending-up" class="text-primary"></i>
-        `;
-        div.onclick = () => showMeasurementChart(m.id);
-        container.appendChild(div);
-    });
-    lucide.createIcons();
+    // No longer needed - using dedicated buttons instead
 }
 
 function handleLogMeasurement() {
@@ -538,21 +519,26 @@ function handleLogMeasurement() {
 
 let measChart = null;
 
-function showMeasurementChart(id) {
-    const measurements = getData(KEYS.MEASUREMENTS).sort((a,b) => new Date(a.date) - new Date(b.date));
-    const data = measurements;
+function showMeasurementChart(metric) {
+    const measurements = getData(KEYS.MEASUREMENTS)
+        .filter(m => m[metric] != null)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-    // Create a simple chart view using alert/modal like or reuse existing canvas? For now use a new dynamic chart
+    if (!measurements.length) {
+        alert('No data for this measurement yet.');
+        return;
+    }
+
     const modal = document.createElement('div');
     modal.className = 'modal';
+    const title = metric.charAt(0).toUpperCase() + metric.slice(1) + (metric === 'weight' ? ' (lbs)' : ' (in)');
     modal.innerHTML = `
         <div class="modal-content" style="max-width: 640px;">
             <button class="btn-close" style="float:right"><i data-lucide="x"></i></button>
-            <h2>Measurement Progress</h2>
+            <h2>${title} Progress</h2>
             <div class="chart-container" style="height: 300px; margin-top: 1rem;">
                 <canvas id="measChart"></canvas>
             </div>
-            <p class="text-xs opacity-60 mt-2">Weight in lbs • Other measurements in inches</p>
         </div>
     `;
     document.getElementById('app').appendChild(modal);
@@ -560,29 +546,28 @@ function showMeasurementChart(id) {
     const ctx = modal.querySelector('#measChart').getContext('2d');
     if (measChart) measChart.destroy();
 
-    const labels = data.map(d => new Date(d.date).toLocaleDateString());
-    const datasets = [
-        {
-            label: 'Weight (lbs)',
-            data: data.map(d => d.weight),
-            borderColor: '#2563eb',
-            yAxisID: 'y',
-            tension: 0.3
-        }
-    ];
-    if (data.some(d => d.waist)) datasets.push({ label: 'Waist (in)', data: data.map(d => d.waist), borderColor: '#10b981', yAxisID: 'y1', tension: 0.3 });
-    if (data.some(d => d.chest)) datasets.push({ label: 'Chest (in)', data: data.map(d => d.chest), borderColor: '#f59e0b', yAxisID: 'y1', tension: 0.3 });
-    if (data.some(d => d.arms)) datasets.push({ label: 'Arms (in)', data: data.map(d => d.arms), borderColor: '#8b5cf6', yAxisID: 'y1', tension: 0.3 });
+    const labels = measurements.map(d => new Date(d.date).toLocaleDateString());
+    const isWeight = metric === 'weight';
+    const color = isWeight ? '#2563eb' : '#10b981';
 
     measChart = new Chart(ctx, {
         type: 'line',
-        data: { labels, datasets },
+        data: {
+            labels,
+            datasets: [{
+                label: title,
+                data: measurements.map(d => d[metric]),
+                borderColor: color,
+                tension: 0.3
+            }]
+        },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-                y: { type: 'linear', position: 'left', title: { display: true, text: 'lbs' } },
-                y1: { type: 'linear', position: 'right', title: { display: true, text: 'inches' }, grid: { drawOnChartArea: false } }
+                y: {
+                    title: { display: true, text: isWeight ? 'lbs' : 'inches' }
+                }
             }
         }
     });
