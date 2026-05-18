@@ -141,17 +141,33 @@ function renderExercise(id) {
 
 function renderSetsList(exId) {
     const allSets = getData(KEYS.SETS);
-    const sets = allSets.filter(s => s.exId === exId).reverse();
+    const sets = allSets.filter(s => s.exId === exId)
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
     const container = document.getElementById('ex-sets-list');
     container.innerHTML = '';
-    sets.forEach((s, i) => {
-        const div = document.createElement('div');
-        div.className = 'set-item';
-        div.innerHTML = `
-            <span class="set-label">Set ${sets.length - i}</span>
-            <div class="set-val">${s.weight}<span class="set-unit">lbs</span> × ${s.reps}<span class="set-unit">reps</span></div>
-        `;
-        container.appendChild(div);
+
+    const groups = {};
+    sets.forEach(s => {
+        const d = new Date(s.date).toDateString();
+        if (!groups[d]) groups[d] = [];
+        groups[d].push(s);
+    });
+
+    Object.keys(groups).forEach(dateStr => {
+        const header = document.createElement('div');
+        header.className = 'date-header';
+        header.textContent = new Date(dateStr).toLocaleDateString();
+        container.appendChild(header);
+
+        groups[dateStr].forEach((s, i) => {
+            const div = document.createElement('div');
+            div.className = 'set-item';
+            div.innerHTML = `
+                <span class="set-label">Set ${groups[dateStr].length - i}</span>
+                <div class="set-val">${s.weight}<span class="set-unit">lbs</span> × ${s.reps}<span class="set-unit">reps</span></div>
+            `;
+            container.appendChild(div);
+        });
     });
 }
 
@@ -374,6 +390,18 @@ function renderSummary(progs) {
 // --- Global Handlers ---
 function toggleModal(id, show) {
     document.getElementById(id).classList.toggle('hidden', !show);
+    if (!show && id === 'exercise-modal' && editingExId) {
+        resetExerciseModal();
+    }
+}
+
+function resetExerciseModal() {
+    editingExId = null;
+    const btn = document.querySelector('#exercise-modal .btn-primary');
+    btn.textContent = 'Create';
+    btn.onclick = handleCreateExercise;
+    document.getElementById('new-ex-name').value = '';
+    document.getElementById('new-ex-target').value = '10';
 }
 
 function handleCreateExercise() {
@@ -389,6 +417,51 @@ function handleCreateExercise() {
 
     toggleModal('exercise-modal', false);
     renderHome();
+}
+
+let editingExId = null;
+
+function handleEditExercise() {
+    const id = router.params.id;
+    const exercises = getData(KEYS.EXERCISES);
+    const ex = exercises.find(e => e.id === id);
+    if (!ex) return;
+
+    editingExId = id;
+    document.getElementById('new-ex-name').value = ex.name;
+    document.getElementById('new-ex-muscle').value = ex.muscle;
+    document.getElementById('new-ex-target').value = ex.targetReps || 10;
+
+    // Temporarily change button
+    const btn = document.querySelector('#exercise-modal .btn-primary');
+    btn.textContent = 'Save Changes';
+    btn.onclick = handleSaveExerciseEdit;
+
+    toggleModal('exercise-modal', true);
+}
+
+function handleSaveExerciseEdit() {
+    const name = document.getElementById('new-ex-name').value;
+    const muscle = document.getElementById('new-ex-muscle').value;
+    const target = parseInt(document.getElementById('new-ex-target').value);
+    if (!name || !target || !editingExId) return;
+
+    const exercises = getData(KEYS.EXERCISES);
+    const ex = exercises.find(e => e.id === editingExId);
+    if (ex) {
+        ex.name = name;
+        ex.muscle = muscle;
+        ex.targetReps = target;
+        setData(KEYS.EXERCISES, exercises);
+    }
+
+    editingExId = null;
+    const btn = document.querySelector('#exercise-modal .btn-primary');
+    btn.textContent = 'Create';
+    btn.onclick = handleCreateExercise;
+
+    toggleModal('exercise-modal', false);
+    router.navigate('home'); // show updated names/categories in lists
 }
 
 // --- Init ---

@@ -179,6 +179,7 @@ p { margin: 0.25rem 0 0; color: var(--text-muted); }
 select, input {
     width: 100%;
     padding: 1rem;
+    padding-right: 2.5rem;
     border-radius: 1rem;
     border: 1px solid var(--border);
     background-color: var(--card-bg);
@@ -186,6 +187,11 @@ select, input {
     font-size: 1rem;
     font-weight: 700;
     outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.25rem;
 }
 
 select:focus, input:focus {
